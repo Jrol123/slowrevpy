@@ -49,6 +49,17 @@ Use for converting files/folders from shell:
 slowrevpy -f <file-format | default: mp3>  -s <speed-coefficient | default: 0.65> -o <output-filename | works only if you select a single file> <path to audiofile>
 ```
 
+Usage example:
+
+```shell
+slowrevpy music.mp3 -s 0.8
+```
+
+Will be created new file:
+```shell
+music_slowederverbed_0.8.mp3
+```
+
 ## Known problem
 
 - Impossible to convert to `.flac` format
