@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 name = "slowrevpy"
-version = "1.5.2"  # Версия из conf.ini
+version = "1.5.1"  # Версия из conf.ini
 description = "A basic python script to make slowed + reverbs."
 authors = ["Artemii Popovkin <angap4@gmail.com>"]
 license = "MIT"
@@ -28,7 +28,7 @@ vcs = "git"
 pattern = "(?P<base>\\d+(?:\\.\\d+)*)"
 
 [tool.poetry.dependencies]
-python = ">=3.9"
+python = ">=3.9,<4.0"
 pedalboard = "*"
 soundfile = "*"
 python-ffmpeg = "*"
@@ -39,3 +39,8 @@ poetry-dynamic-versioning = { version = ">=1.0.0,<2.0.0", extras = ["plugin"] }
 [tool.poetry.scripts]
 slowrevpy = "slowrevpy.__main__:cli"
 
+
+[dependency-groups]
+dev = [
+    "code-embedder (>=1.1.3,<2.0.0)"
+]

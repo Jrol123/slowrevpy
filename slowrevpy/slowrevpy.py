@@ -8,13 +8,25 @@ from pedalboard import Pedalboard, Reverb, Resample
 
 # from pedalboard.io import get_supported_read_formats, AudioFile
 
-# To check: https://github.com/asherchok/snr/blob/main/snr-generator.ipynb
-
 
 start_bold = "\033[1m"
 end_bold = "\033[0m"
 
 
+def __check_choice(choice: str):
+    if choice not in ("", "y", "yes"):
+        return False
+    return True
+
+
+def __print_command(command: list):
+    """Выводит команду для пользователя перед выполнением"""
+    print(f"{start_bold}Выполняется команда:{end_bold}")
+    print(" ".join(command))
+    # sys.stdout.flush()
+
+
+# region FFMPEG
 def __check_ffmpeg():
     if not __is_ffmpeg_installed():
         __ffmpeg_noninstalled()
@@ -34,30 +46,61 @@ def __is_ffmpeg_installed():
         return False
 
 
-def __print_command(command: list):
-    """Выводит команду для пользователя перед выполнением"""
-    print(f"{start_bold}Выполняется команда:{end_bold}")
-    print(" ".join(command))
-    # sys.stdout.flush()
+def __ffmpeg_noninstalled():
+    print("\nFFmpeg не найден в системе!")
+    choice = (
+        input(
+            f"Хотите выполнить автоматическую установку? [{start_bold}Y{end_bold}/n]: "
+        )
+        .strip()
+        .lower()
+    )
 
+    if not __check_choice(choice):
+        print(
+            "❌ FFmpeg необходим для конвертации выходных файлов в формат, отличный от .wav"
+        )
+        sys.exit(1)
+    system = platform.system()
+    try:
+        if system == "Windows":
+            __install_ffmpeg_windows()
+        elif system == "Linux":
+            __install_ffmpeg_linux()
+        else:
+            print("❌ Автоматическая установка для вашей ОС не поддерживается")
+            sys.exit(1)
 
-def __check_choice(choice: str):
-    if choice not in ("", "y", "yes"):
-        return False
-    return True
+        # Повторная проверка после установки
+        if __is_ffmpeg_installed():
+            print("✅ FFmpeg успешно установлен")
+        else:
+            print("⚠️ Установка завершена, но FFmpeg не найден в PATH")
+            print("Добавьте FFmpeg в переменные среды или перезапустите терминал")
+            sys.exit(1)
+
+    except Exception as e:
+        print(f"❌ Ошибка установки: {str(e)}")
+        print("Установите FFmpeg вручную:")
+        print("- Windows: winget install Gyan.FFmpeg")
+        print("- Linux: sudo apt install ffmpeg")
+        sys.exit(1)
 
 
 def __run_command(command: list, shell=False) -> bool:
     """Выполняет команду с выводом в реальном времени"""
     __print_command(command)
     try:
-        return subprocess.run(
-            command,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=True,
-            shell=shell,
-        ).returncode == 0
+        return (
+            subprocess.run(
+                command,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=True,
+                shell=shell,
+            ).returncode
+            == 0
+        )
         # process = subprocess.Popen(
         #     command,
         #     stdout=subprocess.PIPE,
@@ -120,45 +163,7 @@ def __install_ffmpeg_linux():
     return success
 
 
-def __ffmpeg_noninstalled():
-    print("\nFFmpeg не найден в системе!")
-    choice = (
-        input(
-            f"Хотите выполнить автоматическую установку? [{start_bold}Y{end_bold}/n]: "
-        )
-        .strip()
-        .lower()
-    )
-
-    if not __check_choice(choice):
-        print(
-            "❌ FFmpeg необходим для конвертации выходных файлов в формат, отличный от .wav"
-        )
-        sys.exit(1)
-    system = platform.system()
-    try:
-        if system == "Windows":
-            __install_ffmpeg_windows()
-        elif system == "Linux":
-            __install_ffmpeg_linux()
-        else:
-            print("❌ Автоматическая установка для вашей ОС не поддерживается")
-            sys.exit(1)
-
-        # Повторная проверка после установки
-        if __is_ffmpeg_installed():
-            print("✅ FFmpeg успешно установлен")
-        else:
-            print("⚠️ Установка завершена, но FFmpeg не найден в PATH")
-            print("Добавьте FFmpeg в переменные среды или перезапустите терминал")
-            sys.exit(1)
-
-    except Exception as e:
-        print(f"❌ Ошибка установки: {str(e)}")
-        print("Установите FFmpeg вручную:")
-        print("- Windows: winget install Gyan.FFmpeg")
-        print("- Linux: sudo apt install ffmpeg")
-        sys.exit(1)
+# endregion FFMPEG
 
 
 def slowrevpy(audio: str, ext: str, output_filename: str, speed: float) -> None:

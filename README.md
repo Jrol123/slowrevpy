@@ -43,23 +43,52 @@ Also you can import this package and use it as a module for your projects.
 
 ### Standalone use
 
-Use for converting files/folders from shell:
+Use for converting files/folders from CLI:
 
 ```shell
 slowrevpy -f <file-format | default: mp3>  -s <speed-coefficient | default: 0.65> -o <output-filename | works only if you select a single file> <path to audiofile>
 ```
 
-Usage example:
+#### Usage example:
 
 ```shell
 slowrevpy music.mp3 -s 0.8
 ```
 
-Will be created new file:
+A new file will be created in the same directory as the original file:
 ```shell
 music_slowederverbed_0.8.mp3
 ```
 
+### Module use
+
+You can also use this as a python module.
+
+Call `main_processing` function.
+
+```python:slowrevpy/__main__.py:s:MainProcessingFucntion
+def main_processing(
+    audio_path: str,
+    speed_coefficient: float = DEFAULT_SPEED_COEFFICIENT,
+    output_filename: Optional[str] = None,
+    file_format: str = DEFAULT_FILE_FORMAT,
+) -> None:
+    """
+    Обработчик объектов.
+
+    Обрабатывает сами музыкальные объекты и находящиеся внутри них файлы.
+
+    Args:
+        audio_path (str): Путь к файлу или папке.
+        speed_coefficient (float, optional): Коэффициент выходной скорости от исходной. Defaults to 0.65.
+        output_filename (str, optional): Выходное имя файла. Не работает для папок. Defaults to None.
+        file_format (str, optional): Формат выходного файла. Defaults to 'wav'.
+
+    Returns:
+        None: Сохраняет замедленные аудиофайлы в корневой папке.
+    """
+```
+
 ## Known problem
 
-- Impossible to convert to `.flac` format
+- Impossible to convert to `.flac` format #4
