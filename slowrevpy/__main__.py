@@ -1,10 +1,12 @@
 import argparse as prs
 import os.path
+from typing import Optional
 from .slowrevpy import slowrevpy
 
 DEFAULT_SPEED_COEFFICIENT = 0.65
 DEFAULT_FILE_FORMAT = "mp3"
 
+# region Parser
 parser = prs.ArgumentParser(
     prog="slowrevpy",
     description="Python module that helps creating slowed and reverbed audio",
@@ -39,6 +41,7 @@ parser.add_argument(
     help="Format of the output file(s). Applies only when name is None",
 )
 # parser.add_argument('-s', dest='silent_mode', help='NoAdditionalInfo')
+# endregion Parser
 
 
 def __file_processing(
@@ -82,24 +85,26 @@ def __dir_processing(dir: str, *args):
         dir (str): Путь к папке.
     """
     for item in os.listdir(dir):
-        if os.path.isfile(os.path.join(dir, item)):
-            # При впихивании папки output_filename не работает.
-            print("Processing: " + item)
-            try:
-                # TODO: Обрабатывать только муз файлы
-                __file_processing(os.path.join(dir, item), *args)
-            except Exception as e:
-                print(f"Error happened while processing file {item}: \n" + str(e))
-            finally:
-                print("Done\n")
-        else:
+
+        if not os.path.isfile(os.path.join(dir, item)):
             __dir_processing(os.path.join(dir, item), *args)
 
+        # При впихивании папки output_filename не работает.
+        print("Processing: " + item)
+        try:
+            # TODO: Обрабатывать только муз файлы
+            __file_processing(os.path.join(dir, item), *args)
+        except Exception as e:
+            print(f"Error happened while processing file {item}: \n" + str(e))
+        finally:
+            print("Done\n")
 
+
+# code_embedder:MainProcessingFucntion start
 def main_processing(
     audio_path: str,
     speed_coefficient: float = DEFAULT_SPEED_COEFFICIENT,
-    output_filename: str = None,
+    output_filename: Optional[str] = None,
     file_format: str = DEFAULT_FILE_FORMAT,
 ) -> None:
     """
@@ -110,12 +115,13 @@ def main_processing(
     Args:
         audio_path (str): Путь к файлу или папке.
         speed_coefficient (float, optional): Коэффициент выходной скорости от исходной. Defaults to 0.65.
-        output_filename (_type_, optional): Выходное имя файла. Не работает для папок. Defaults to None.
+        output_filename (str, optional): Выходное имя файла. Не работает для папок. Defaults to None.
         file_format (str, optional): Формат выходного файла. Defaults to 'wav'.
 
     Returns:
         None: Сохраняет замедленные аудиофайлы в корневой папке.
     """
+    # code_embedder:MainProcessingFucntion end
     if os.path.isdir(audio_path):
         __dir_processing(audio_path, speed_coefficient, None, file_format)
     else:
