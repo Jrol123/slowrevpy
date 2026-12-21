@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 name = "slowrevpy"
-version = "1.5.2"  # Версия из conf.ini
+version = "1.5.1"  # Версия из conf.ini
 description = "A basic python script to make slowed + reverbs."
 authors = ["Artemii Popovkin <angap4@gmail.com>"]
 license = "MIT"
