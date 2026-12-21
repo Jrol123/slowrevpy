@@ -91,4 +91,4 @@ def main_processing(
 
 ## Known problem
 
-- Impossible to convert to `.flac` format #4
+- Impossible to convert to `.flac` format [#4](https://github.com/Jrol123/slowrevpy/issues/4)
