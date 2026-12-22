@@ -46,7 +46,7 @@ Also you can import this package and use it as a module for your projects.
 Use for converting files/folders from CLI:
 
 ```shell
-slowrevpy -f <file-format | default: mp3>  -s <speed-coefficient | default: 0.65> -o <output-filename | works only if you select a single file> <path to audiofile>
+slowrevpy -f <file-format | default: mp3>  -s <speed-coefficient | default: 0.65> -n <new-filename | works only if you select a single file> -o <output-dir | where to put processed files. Can be global or relative path> -t <temporary-folder | name of a temporary folder to be used during work> <path to audiofile>
 ```
 
 #### Usage example:
@@ -71,21 +71,28 @@ def main_processing(
     audio_path: str,
     speed_coefficient: float = DEFAULT_SPEED_COEFFICIENT,
     output_filename: Optional[str] = None,
+    output_dir: str = DEFAULT_POSE,
     file_format: str = DEFAULT_FILE_FORMAT,
+    temporary_folder_name: str = DEFAULT_TEMPORARY_FOLDER_NAME
 ) -> None:
     """
     Обработчик объектов.
 
-    Обрабатывает сами музыкальные объекты и находящиеся внутри них файлы.
+    Обрабатывает музыкальные объекты и папки с этими объектами находящиеся внутри них файлы.
 
     Args:
         audio_path (str): Путь к файлу или папке.
         speed_coefficient (float, optional): Коэффициент выходной скорости от исходной. Defaults to 0.65.
         output_filename (str, optional): Выходное имя файла. Не работает для папок. Defaults to None.
+        output_dir (str, optional): Выходное положение файлов. Может быть задано глобальное или локальное. Defaults to '.'
         file_format (str, optional): Формат выходного файла. Defaults to 'wav'.
+        temporary_folder_name (str, optional): Название временной папки. Defaults to 'tmp_slowedreverbed'.
 
     Returns:
-        None: Сохраняет замедленные аудиофайлы в корневой папке.
+        None: Сохраняет замедленные аудиофайлы в папке `output_dir`.
+
+    Raises:
+        OSError: Временная папка уже существует.
     """
 ```
 
