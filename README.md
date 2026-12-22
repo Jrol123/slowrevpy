@@ -2,6 +2,9 @@
 
 Create slowed and reverb songs with python.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/pypi/slowrevpy.svg?variant=ghost&amp;theme=blue&amp;mode=dark"><img alt="badge" src="https://shieldcn.dev/pypi/slowrevpy.svg?variant=ghost&amp;theme=blue&amp;mode=light"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/pypi/dm/slowrevpy.svg?variant=outline&amp;mode=dark"><img alt="badge" src="https://shieldcn.dev/pypi/dm/slowrevpy.svg?variant=outline&amp;mode=light"></picture>
+
 Fork of a now [unsupported project](https://github.com/JustCoww/slowedreverb)
 
 ## **Installation**
@@ -99,3 +102,4 @@ def main_processing(
 ## Known problem
 
 - Impossible to convert to `.flac` format [#4](https://github.com/Jrol123/slowrevpy/issues/4)
+
