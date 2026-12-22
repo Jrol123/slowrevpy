@@ -8,6 +8,8 @@ from pedalboard import Pedalboard, Reverb, Resample
 
 # from pedalboard.io import get_supported_read_formats, AudioFile
 
+DEFAULT_TEMPORARY_FOLDER_NAME = "tmp_slowedreverbed"
+
 
 start_bold = "\033[1m"
 end_bold = "\033[0m"
@@ -166,7 +168,7 @@ def __install_ffmpeg_linux():
 # endregion FFMPEG
 
 
-def slowrevpy(audio: str, ext: str, output_filename: str, speed: float) -> None:
+def slowrevpy(audio: str, ext: str, output_filename: str, output_dir: str, speed: float, temporary_folder_name: str = DEFAULT_TEMPORARY_FOLDER_NAME) -> None:
     """
     Замедляет и накладывает реверберации на аудиофайл
 
@@ -174,11 +176,11 @@ def slowrevpy(audio: str, ext: str, output_filename: str, speed: float) -> None:
         audio (str): Путь к аудиофайлу.
         ext (str): Расширение выходного файла.
         output_filename (str): Выходное имя файла + расширение.
+        output_dir (str): Выходная позиция файла.
         speed (float): Коэффициент выходной скорости от исходной.
 
     Returns:
         None: Генерирует замедленный аудиофайл с наложенными реверберациями.
-        Сохранение происходит в корневой папке.
 
     """
 
@@ -209,14 +211,11 @@ def slowrevpy(audio: str, ext: str, output_filename: str, speed: float) -> None:
         from ffmpeg import FFmpeg
 
         __check_ffmpeg()
-
-        tmp_dir = "tmp"
-        os.makedirs(tmp_dir, exist_ok=True)
         temp_output = os.path.join(
-            tmp_dir, f"temp_output_{output_filename}.wav"
+            temporary_folder_name, f"temp_output_{output_filename}.wav"
         )  # Temporary WAV file
 
-        print("Exporting temp audio as WAV...")
+        print("Временный экспорт аудио в WAV WAV...")
         sf.write(temp_output, effected, sample_rate_2)
 
         print(f"Конвертация аудио в {ext}...")
@@ -225,7 +224,7 @@ def slowrevpy(audio: str, ext: str, output_filename: str, speed: float) -> None:
             .option("y")
             .input(temp_output)
             .output(
-                output_filename, acodec="libmp3lame", ar="44100", ac=2, ab="192k"
+                os.path.join(output_dir, output_filename), acodec="libmp3lame", ar="44100", ac=2, ab="192k"
             )  #! Скорее всего, flac ломается из-за этих параметров
         )
 
@@ -238,10 +237,9 @@ def slowrevpy(audio: str, ext: str, output_filename: str, speed: float) -> None:
             )
             return
         # ffmpeg -i '.\07. Re Beautiful Morning _slowedreverb_0.65.wav' -vn -ar 44100 -ac 2 -b:a 192k output.mp3
-
         os.remove(temp_output)
     else:
-        sf.write(output_filename, effected, sample_rate_2)
+        sf.write(os.path.join(output_dir, output_filename), effected, sample_rate_2)
 
     print(f"Готово! Выходной файл: {output_filename}")
     print()

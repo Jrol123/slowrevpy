@@ -46,7 +46,7 @@ Also you can import this package and use it as a module for your projects.
 Use for converting files/folders from CLI:
 
 ```shell
-slowrevpy -f <file-format | default: mp3>  -s <speed-coefficient | default: 0.65> -o <output-filename | works only if you select a single file> <path to audiofile>
+slowrevpy -f <file-format | default: mp3>  -s <speed-coefficient | default: 0.65> -n <new-filename | works only if you select a single file> -o <output-dir | where to put processed files. Can be global or relative path> -t <temporary-folder | name of a temporary folder to be used during work> <path to audiofile>
 ```
 
 #### Usage example:
