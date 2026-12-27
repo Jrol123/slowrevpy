@@ -1,7 +1,9 @@
-import tempfile
 import argparse as prs
 import os.path
+import re
+import tempfile
 from typing import Optional
+
 from .slowrevpy import slowrevpy
 
 DEFAULT_SPEED_COEFFICIENT = 0.65
@@ -22,7 +24,6 @@ parser.add_argument(
 parser.add_argument(
     "-s",
     "--speed",
-    nargs="?",
     dest="speed_coefficient",
     type=float,
     default=DEFAULT_SPEED_COEFFICIENT,
@@ -31,7 +32,6 @@ parser.add_argument(
 parser.add_argument(
     "-n",
     "--new_filename",
-    nargs="?",
     dest="output_filename",
     type=str,
     default=None,
@@ -40,7 +40,6 @@ parser.add_argument(
 parser.add_argument(
     "-o",
     "--output_dir",
-    nargs="?",
     dest="output_dir",
     type=str,
     default=DEFAULT_POSE,
@@ -49,7 +48,6 @@ parser.add_argument(
 parser.add_argument(
     "-f",
     "--format",
-    nargs="?",
     dest="file_format",
     type=str,
     default=DEFAULT_FILE_FORMAT,
@@ -86,7 +84,9 @@ def __file_processing(
         output_filename = f"{stem}_slowedreverb_{speed_coefficient}.{ext}"
     else:
         ext = output_filename.split(".")[-1]
-    print(f"Трэк будет сохранён в формате {ext} в файл {output_filename} в папку {output_dir}")
+    print(
+        f"Трэк будет сохранён в формате {ext} в файл {output_filename} в папку {output_dir}"
+    )
 
     slowrevpy(
         filename,
@@ -98,17 +98,18 @@ def __file_processing(
     )
 
 
-def __dir_processing(dir: str, *args):
+def __dir_processing(dir: str, *args) -> list[str]:
     """
     Обработка папок.
 
     Args:
         dir (str): Путь к папке.
     """
+    bad_items: list[str] = []
     for item in os.listdir(dir):
 
         if not os.path.isfile(os.path.join(dir, item)):
-            __dir_processing(os.path.join(dir, item), *args)
+            bad_items.extend(__dir_processing(os.path.join(dir, item), *args))
             continue
 
         # При впихивании папки output_filename не работает.
@@ -118,8 +119,27 @@ def __dir_processing(dir: str, *args):
             __file_processing(os.path.join(dir, item), *args)
         except Exception as e:
             print(f"Error happened while processing file {item}: \n" + str(e))
+            bad_items.append(item)
         finally:
             print("Done\n")
+
+    return bad_items
+
+
+def __check_args(
+    audio_path: str,
+    speed_coefficient: float,
+    output_filename: Optional[str],
+    output_dir: str,
+    file_format: str,
+):
+    if audio_path == "":
+        raise ValueError("Неправильно выбран объект для обработки!")
+    if not isinstance(speed_coefficient, float):
+        raise ValueError("Скорость должна быть выражена числами!")
+    if speed_coefficient == 0:
+        raise ValueError("Скорость не может быть нулевой!")
+    # TODO: Добавить обработку плохих названий выходных файлов/папок
 
 
 # code_embedder:MainProcessingFucntion start
@@ -151,7 +171,7 @@ def main_processing(
     os.makedirs(output_dir, exist_ok=True)
     with tempfile.TemporaryDirectory() as temp_dir:
         if os.path.isdir(audio_path):
-            __dir_processing(
+            bad_items = __dir_processing(
                 audio_path,
                 speed_coefficient,
                 None,
@@ -159,6 +179,10 @@ def main_processing(
                 file_format,
                 temp_dir,
             )
+            if bad_items:
+                print("Во время обработки возникли проблемы со следующими файлами: ")
+                for item in bad_items:
+                    print(item)
         else:
             __file_processing(
                 audio_path,
@@ -173,6 +197,13 @@ def main_processing(
 
 def cli():
     args = parser.parse_args()
+    __check_args(
+        args.audio,
+        args.speed_coefficient,
+        args.output_filename,
+        args.output_dir,
+        args.file_format,
+    )
     main_processing(
         args.audio,
         args.speed_coefficient,
