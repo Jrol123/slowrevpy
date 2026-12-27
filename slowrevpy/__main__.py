@@ -1,7 +1,8 @@
+import tempfile
 import argparse as prs
 import os.path
 from typing import Optional
-from .slowrevpy import DEFAULT_TEMPORARY_FOLDER_NAME, slowrevpy
+from .slowrevpy import slowrevpy
 
 DEFAULT_SPEED_COEFFICIENT = 0.65
 DEFAULT_FILE_FORMAT = "mp3"
@@ -52,16 +53,7 @@ parser.add_argument(
     dest="file_format",
     type=str,
     default=DEFAULT_FILE_FORMAT,
-    help="Format of the output file(s). Applies only when name is None",
-)
-parser.add_argument(
-    "-t",
-    "--temporary_folder",
-    nargs="?",
-    dest="temporary_folder",
-    type=str,
-    default=DEFAULT_TEMPORARY_FOLDER_NAME,
-    help="Name of the temporary folder",
+    help="Output format (e.g. mp3, wav, flac). Ignored when a filename is given",
 )
 # parser.add_argument('-s', dest='silent_mode', help='NoAdditionalInfo')
 # endregion Parser
@@ -73,7 +65,7 @@ def __file_processing(
     output_filename: Optional[str],
     output_dir: str,
     ext_global: str,
-    temporary_folder_name: str,
+    temporary_folder_path: str,
 ):
     """
     Обработка файлов.
@@ -84,24 +76,26 @@ def __file_processing(
         output_filename (str | None): Выходное имя файла.
         output_dir (str): Выходное положение файла. Задаётся локальное или глобальное положение.
         ext_global (str): Формат файла.
-        temporary_folder_name (str): Название временной папки
+        temporary_folder_path (str): Путь к временной папке.
     """
     print(f"Now processing {filename}")
 
     if output_filename is None:
-        ext = ext_global
-        output_filename = (
-            ".".join(filename.split("\\")[-1].split(".")[:-1])
-            + "_slowedreverb_"
-            + str(speed_coefficient)
-            + "."
-            + ext
-        )
+        ext = ext_global.lstrip(".")
+        stem = os.path.splitext(os.path.basename(filename))[0]
+        output_filename = f"{stem}_slowedreverb_{speed_coefficient}.{ext}"
     else:
         ext = output_filename.split(".")[-1]
-    print(f"Трэк будет сохранён в формате {ext} В файл {output_filename}")
+    print(f"Трэк будет сохранён в формате {ext} в файл {output_filename} в папку {output_dir}")
 
-    slowrevpy(filename, ext, output_filename, output_dir, speed_coefficient, temporary_folder_name)
+    slowrevpy(
+        filename,
+        ext,
+        output_filename,
+        output_dir,
+        speed_coefficient,
+        temporary_folder_path,
+    )
 
 
 def __dir_processing(dir: str, *args):
@@ -115,6 +109,7 @@ def __dir_processing(dir: str, *args):
 
         if not os.path.isfile(os.path.join(dir, item)):
             __dir_processing(os.path.join(dir, item), *args)
+            continue
 
         # При впихивании папки output_filename не работает.
         print("Processing: " + item)
@@ -134,7 +129,6 @@ def main_processing(
     output_filename: Optional[str] = None,
     output_dir: str = DEFAULT_POSE,
     file_format: str = DEFAULT_FILE_FORMAT,
-    temporary_folder_name: str = DEFAULT_TEMPORARY_FOLDER_NAME
 ) -> None:
     """
     Обработчик объектов.
@@ -146,34 +140,35 @@ def main_processing(
         speed_coefficient (float, optional): Коэффициент выходной скорости от исходной. Defaults to 0.65.
         output_filename (str, optional): Выходное имя файла. Не работает для папок. Defaults to None.
         output_dir (str, optional): Выходное положение файлов. Может быть задано глобальное или локальное. Defaults to '.'
-        file_format (str, optional): Формат выходного файла. Defaults to 'wav'.
-        temporary_folder_name (str, optional): Название временной папки. Defaults to 'tmp_slowedreverbed'.
+        file_format (str, optional): Формат выходного файла. Defaults to 'mp3'.
 
     Returns:
         None: Сохраняет замедленные аудиофайлы в папке `output_dir`.
-
-    Raises:
-        OSError: Временная папка уже существует.
     """
     # code_embedder:MainProcessingFucntion end
-    try:
-        os.makedirs(temporary_folder_name, exist_ok=False)
-    except Exception as e:
-        raise OSError("Temporary folder already exists!")
-    
     if not os.path.isabs(output_dir):
         output_dir = os.path.realpath(output_dir)
-    os.makedirs(output_dir, exist_ok=True)
-    
-    if os.path.isdir(audio_path):
-        __dir_processing(audio_path, speed_coefficient, None, output_dir, file_format, temporary_folder_name)
-    else:
-        __file_processing(
-            audio_path, speed_coefficient, output_filename, output_dir, file_format, temporary_folder_name
-        )
+    with tempfile.TemporaryDirectory() as temp_dir:
+        if os.path.isdir(audio_path):
+            __dir_processing(
+                audio_path,
+                speed_coefficient,
+                None,
+                output_dir,
+                file_format,
+                temp_dir,
+            )
+        else:
+            __file_processing(
+                audio_path,
+                speed_coefficient,
+                output_filename,
+                output_dir,
+                file_format,
+                temp_dir,
+            )
     print("Все файлы были обработаны!")
-    
-    os.removedirs(temporary_folder_name)
+
 
 def cli():
     args = parser.parse_args()
@@ -183,7 +178,6 @@ def cli():
         args.output_filename,
         args.output_dir,
         args.file_format,
-        args.temporary_folder
     )
 
 
