@@ -194,7 +194,6 @@ def __saveConvert_tmp(
         )
     finally:
         temp_output.unlink(missing_ok=True)
-        scratch.rmdir()
 
 
 def slowrevpy(
