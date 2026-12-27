@@ -148,6 +148,7 @@ def main_processing(
     # code_embedder:MainProcessingFucntion end
     if not os.path.isabs(output_dir):
         output_dir = os.path.realpath(output_dir)
+    os.makedirs(output_dir, exist_ok=True)
     with tempfile.TemporaryDirectory() as temp_dir:
         if os.path.isdir(audio_path):
             __dir_processing(
