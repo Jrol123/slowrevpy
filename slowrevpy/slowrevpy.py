@@ -4,11 +4,10 @@ import platform
 import sys
 import os
 import getpass
+from pathlib import Path
 from pedalboard import Pedalboard, Reverb, Resample
 
 # from pedalboard.io import get_supported_read_formats, AudioFile
-
-DEFAULT_TEMPORARY_FOLDER_NAME = "tmp_slowedreverbed"
 
 
 start_bold = "\033[1m"
@@ -59,9 +58,7 @@ def __ffmpeg_noninstalled():
     )
 
     if not __check_choice(choice):
-        print(
-            "❌ FFmpeg необходим для конвертации выходных файлов в формат, отличный от .wav"
-        )
+        print("❌ FFmpeg необходим для экспорта в форматы, кроме WAV и FLAC")
         sys.exit(1)
     system = platform.system()
     try:
@@ -168,7 +165,46 @@ def __install_ffmpeg_linux():
 # endregion FFMPEG
 
 
-def slowrevpy(audio: str, ext: str, output_filename: str, output_dir: str, speed: float, temporary_folder_name: str = DEFAULT_TEMPORARY_FOLDER_NAME) -> None:
+def __saveConvert_tmp(
+    effected,
+    sample_rate,
+    output_path: str,
+    ext: str,
+    temporary_folder_path: str,
+):
+    from ffmpeg import FFmpeg
+
+    __check_ffmpeg()
+    scratch = Path(temporary_folder_path)
+    temp_output = scratch / "temp_output.wav"
+    try:
+        print("Временный экспорт аудио в WAV...")
+        sf.write(temp_output, effected, sample_rate)
+
+        print(f"Конвертация аудио в {ext}...")
+        options = {}
+        if ext == "mp3":
+            options = dict(acodec="libmp3lame", ar="44100", ac=2, ab="192k")
+        (
+            FFmpeg()
+            .option("y")
+            .input(str(temp_output))
+            .output(output_path, **options)
+            .execute()
+        )
+    finally:
+        temp_output.unlink(missing_ok=True)
+        scratch.rmdir()
+
+
+def slowrevpy(
+    audio: str,
+    ext: str,
+    output_filename: str,
+    output_dir: str,
+    speed: float,
+    temporary_folder_path: str,
+) -> None:
     """
     Замедляет и накладывает реверберации на аудиофайл
 
@@ -178,20 +214,20 @@ def slowrevpy(audio: str, ext: str, output_filename: str, output_dir: str, speed
         output_filename (str): Выходное имя файла + расширение.
         output_dir (str): Выходная позиция файла.
         speed (float): Коэффициент выходной скорости от исходной.
+        temporary_folder_path (str): Путь к временной папке.
 
     Returns:
         None: Генерирует замедленный аудиофайл с наложенными реверберациями.
 
     """
 
-    print("Импорт аудио...")
+    print("Обработка...")
     audio, sample_rate = sf.read(audio)
 
     pedals = []
 
     sample_rate_2 = int(sample_rate * speed)
 
-    print("Замедление аудио...")
     pedals.append(
         Resample(
             target_sample_rate=sample_rate_2, quality=Resample.Quality.WindowedSinc
@@ -206,40 +242,13 @@ def slowrevpy(audio: str, ext: str, output_filename: str, output_dir: str, speed
 
     effected = board(audio, sample_rate)
 
-    if ext != "wav":
-        # Before exporting, convert to {ext} using ffmpeg
-        from ffmpeg import FFmpeg
-
-        __check_ffmpeg()
-        temp_output = os.path.join(
-            temporary_folder_name, f"temp_output_{output_filename}.wav"
-        )  # Temporary WAV file
-
-        print("Временный экспорт аудио в WAV WAV...")
-        sf.write(temp_output, effected, sample_rate_2)
-
-        print(f"Конвертация аудио в {ext}...")
-        ffmpeg = (
-            FFmpeg()
-            .option("y")
-            .input(temp_output)
-            .output(
-                os.path.join(output_dir, output_filename), acodec="libmp3lame", ar="44100", ac=2, ab="192k"
-            )  #! Скорее всего, flac ломается из-за этих параметров
-        )
-
-        try:
-            ffmpeg.execute()
-        except Exception as e:
-            print(
-                f"Ошибка при обработке {output_filename} на стадии конвертации:\n"
-                + str(e)
-            )
-            return
-        # ffmpeg -i '.\07. Re Beautiful Morning _slowedreverb_0.65.wav' -vn -ar 44100 -ac 2 -b:a 192k output.mp3
-        os.remove(temp_output)
+    print("Сохранение...")
+    output_path = os.path.join(output_dir, output_filename)
+    ext = ext.lower()
+    if ext in ("wav", "flac"):
+        sf.write(output_path, effected, sample_rate_2, format=ext.upper())
     else:
-        sf.write(os.path.join(output_dir, output_filename), effected, sample_rate_2)
+        __saveConvert_tmp(effected, sample_rate_2, output_path, ext, temporary_folder_path)
 
     print(f"Готово! Выходной файл: {output_filename}")
     print()

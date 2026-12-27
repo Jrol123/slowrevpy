@@ -16,7 +16,7 @@ pip install slowrevpy
 ## **Dependencies**
 
 ### FFmpeg
-For the conversions to formats, other that `.wav`, you would want to install ffmpeg
+WAV and FLAC are written directly with SoundFile. Other output formats, including the default MP3, require FFmpeg.
 
 #### Auto install
 
@@ -81,7 +81,6 @@ def main_processing(
     output_filename: Optional[str] = None,
     output_dir: str = DEFAULT_POSE,
     file_format: str = DEFAULT_FILE_FORMAT,
-    temporary_folder_name: str = DEFAULT_TEMPORARY_FOLDER_NAME
 ) -> None:
     """
     Обработчик объектов.
@@ -93,18 +92,10 @@ def main_processing(
         speed_coefficient (float, optional): Коэффициент выходной скорости от исходной. Defaults to 0.65.
         output_filename (str, optional): Выходное имя файла. Не работает для папок. Defaults to None.
         output_dir (str, optional): Выходное положение файлов. Может быть задано глобальное или локальное. Defaults to '.'
-        temporary_folder_name (str, optional): Название временной папки. Defaults to 'tmp_slowedreverbed'.
         file_format (str, optional): Формат выходного файла. Defaults to 'mp3'.
 
     Returns:
         None: Сохраняет замедленные аудиофайлы в папке `output_dir`.
-
-    Raises:
-        OSError: Временная папка уже существует.
     """
 ```
-
-## Known problem
-
-- Impossible to convert to `.flac` format [#4](https://github.com/Jrol123/slowrevpy/issues/4)
 
