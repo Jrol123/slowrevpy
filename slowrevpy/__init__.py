@@ -1,11 +1,7 @@
-from configparser import ConfigParser
 from slowrevpy.__main__ import main_processing
 
-config = ConfigParser()
-config.read('conf.ini')
-
 __all__ = ["main_processing"]
-__version__ = "1.5.2"
+__version__ = "0.0.0"
 
 __author__="Artemii Popovkin"
 # GLOBAL_EMAIL=<angap4@gmail.com>
