@@ -2,8 +2,8 @@
 
 Create slowed and reverb songs with python.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/pypi/slowrevpy.svg?variant=ghost&amp;theme=blue&amp;mode=dark"><img alt="badge" src="https://shieldcn.dev/pypi/slowrevpy.svg?variant=ghost&amp;theme=blue&amp;mode=light"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/pypi/dm/slowrevpy.svg?variant=outline&amp;mode=dark"><img alt="badge" src="https://shieldcn.dev/pypi/dm/slowrevpy.svg?variant=outline&amp;mode=light"></picture>
+[<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/pypi/slowrevpy.svg?variant=ghost&amp;theme=blue&amp;mode=dark"><img alt="badge" src="https://shieldcn.dev/pypi/slowrevpy.svg?variant=ghost&amp;theme=blue&amp;mode=light"></picture>](https://pypi.org/project/slowrevpy)
+[<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/pypi/dm/slowrevpy.svg?variant=outline&amp;mode=dark"><img alt="badge" src="https://shieldcn.dev/pypi/dm/slowrevpy.svg?variant=outline&amp;mode=light"></picture>](https://pypi.org/project/slowrevpy)
 
 Fork of a now [unsupported project](https://github.com/JustCoww/slowedreverb)
 
