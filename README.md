@@ -20,8 +20,7 @@ For the conversions to formats, other that `.wav`, you would want to install ffm
 
 #### Auto install
 
-You can use autoinstaller from the module, which whill automatically install ffmpeg for your OS.
-When you will start to transform your audio, the module will automatically check if the ffmpeg is installed, and if not, then it will try to autoinstall it.
+When an export requires FFmpeg, slowrevpy checks whether it is installed and offers to install it on Windows or Linux.
 
 #### Manual install
 
@@ -58,16 +57,22 @@ slowrevpy -f <file-format | default: mp3>  -s <speed-coefficient | default: 0.65
 slowrevpy music.mp3 -s 0.8
 ```
 
-A new file will be created in the same directory as the original file:
+A new file will be created in the current directory:
 ```shell
-music_slowederverbed_0.8.mp3
+music_slowedreverb_0.8.mp3
 ```
 
 ### Module use
 
 You can also use this as a python module.
 
-Call `main_processing` function.
+Pass the output format to `main_processing`.
+
+```python
+from slowrevpy import main_processing
+
+main_processing("music.mp3", file_format="flac")
+```
 
 ```python:slowrevpy/__main__.py:s:MainProcessingFucntion
 def main_processing(
@@ -88,8 +93,8 @@ def main_processing(
         speed_coefficient (float, optional): Коэффициент выходной скорости от исходной. Defaults to 0.65.
         output_filename (str, optional): Выходное имя файла. Не работает для папок. Defaults to None.
         output_dir (str, optional): Выходное положение файлов. Может быть задано глобальное или локальное. Defaults to '.'
-        file_format (str, optional): Формат выходного файла. Defaults to 'wav'.
         temporary_folder_name (str, optional): Название временной папки. Defaults to 'tmp_slowedreverbed'.
+        file_format (str, optional): Формат выходного файла. Defaults to 'mp3'.
 
     Returns:
         None: Сохраняет замедленные аудиофайлы в папке `output_dir`.
