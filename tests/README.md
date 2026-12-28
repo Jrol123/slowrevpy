@@ -27,3 +27,11 @@ only this test is skipped. The suite never requests installation.
 
 For a partially successful batch the CLI currently returns zero. The tests
 also check the exported files and the relative paths in the error summary.
+
+## GitHub Actions
+
+The [test workflow](../.github/workflows/tests.yml) runs on pull requests
+using Python 3.10 and FFmpeg on Ubuntu. When a GitHub release is published,
+the [PyPI workflow](../.github/workflows/python-publish.yml) runs the same
+suite on the release commit. Both the build and the PyPI upload depend on
+the tests passing.
