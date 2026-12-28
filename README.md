@@ -96,7 +96,7 @@ List of options:
 | Option | Description | Default value|
 |------|---------| ----- |
 | `-h, --help` | Help message | |
-| `-s, --speed` | Coefficient on how much slowed you want the track to get. Accepts values in range $0 < \text{SPEED\_COEFFICIENT} \le 1$ | 0.65 |
+| `-s, --speed` | Coefficient on how much slowed you want the track to get. Accepts values in range `0 < SPEED_COEFFICIENT ≤ 1` | 0.65 |
 | `-n, --new_filename` | Name of the output file. Doesn't work for dir processing. | As a default value the name of the processed file builds like that: `{original_name}_slowedreverb_{speed_coefficient}.{format}`|
 | `-o, --output_dir` | Path to the folders where the files should be stored. Can be global or relative. | Outputs in current folder |
 | `-f, --format` | Output format (e.g. mp3, wav, flac). Ignored when a filename is given. | mp3 |
