@@ -1,4 +1,4 @@
-# (Slowed + Reverb)
+# Slowed + Reverb
 
 Create slowed and reverb songs with python.
 
@@ -7,22 +7,35 @@ Create slowed and reverb songs with python.
 
 Fork of a now [unsupported project](https://github.com/JustCoww/slowedreverb)
 
-## **Installation**
-
-```shell
-pip install slowrevpy
-```
+**Table of Contents:**
+- [Slowed + Reverb](#slowed--reverb)
+  - [**Dependencies**](#dependencies)
+    - [FFmpeg](#ffmpeg)
+  - [**Installation**](#installation)
+    - [Auto install](#auto-install)
+    - [Manual install](#manual-install)
+  - [**Usage**](#usage)
+  - [**Examples**](#examples)
+    - [Standalone use](#standalone-use)
+      - [Usage example](#usage-example)
+    - [Module use](#module-use)
 
 ## **Dependencies**
 
 ### FFmpeg
 WAV and FLAC are written directly with SoundFile. Other output formats, including the default MP3, require FFmpeg.
 
-#### Auto install
+## **Installation**
+
+```shell
+pip install slowrevpy
+```
+
+### Auto install
 
 When an export requires FFmpeg, slowrevpy checks whether it is installed and offers to install it on Windows or Linux.
 
-#### Manual install
+### Manual install
 
 For windows:
 
@@ -36,22 +49,34 @@ For Linux:
 sudo apt-get install ffmpeg
 ```
 
-## Usage
+## **Usage**
 
 It's possible to use this package as a standalone module on files and folders.
 Also you can import this package and use it as a module for your projects.
 
-## Examples
+## **Examples**
 
 ### Standalone use
 
 Use for converting files/folders from CLI:
 
 ```shell
-slowrevpy -f <file-format | default: mp3>  -s <speed-coefficient | default: 0.65> -n <new-filename | Name for a slowed file. works only if you select a single file> -o <output-dir | where to put processed files. Can be global or relative path>
+slowrevpy [-h] [-s [SPEED_COEFFICIENT]] [-n [OUTPUT_FILENAME]] [-o [OUTPUT_DIR]] [-f [FILE_FORMAT]] audio
 ```
 
-#### Usage example:
+List of options:
+| Option | Description | Default value|
+|------|---------| ----- |
+| `-h, --help` | Help message | |
+| `-s, --speed` | Coefficient on how much slowed you want the track to get. Accepts values in range $0 < \text{SPEED\_COEFFICIENT} \le 1$ | 0.65 |
+| `-n, --new_filename` | Name of the output file. Doesn't work for dir processing. | As a default value the name of the processed file builds like that: `{original_name}_slowedreverb_{speed_coefficient}.{format}`|
+| `-o, --output_dir` | Path to the folders where the files should be stored. Can be global or relative. | Outputs in current folder |
+| `-f, --format` | Output format (e.g. mp3, wav, flac). Ignored when a filename is given. | mp3 |
+| `audio` | Path to a music file or a folder, containing such. Can be global or relative. | |
+
+
+
+#### Usage example
 
 ```shell
 slowrevpy music.mp3 -s 0.8
