@@ -54,6 +54,34 @@ sudo apt-get install ffmpeg
 It's possible to use this package as a standalone module on files and folders.
 Also you can import this package and use it as a module for your projects.
 
+The project keeps the initial folder structure when processing folders.
+
+**Example:**
+
+Initial structure:
+```
+music/
+├── album1/
+│   ├── track.wav
+│   └── intro.wav
+└── album2/
+    ├── track.wav
+    └── bonus/
+        └── intro.wav
+```
+
+Processing result:
+```
+output/
+├── album1/
+│   ├── track_slowedreverb_0.65.mp3
+│   └── intro_slowedreverb_0.65.mp3
+└── album2/
+    ├── track_slowedreverb_0.65.mp3
+    └── bonus/
+        └── intro_slowedreverb_0.65.mp3
+```
+
 ## **Examples**
 
 ### Standalone use
