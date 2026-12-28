@@ -2,6 +2,7 @@ import argparse as prs
 import os.path
 import re
 import tempfile
+from pathlib import Path
 from typing import Optional
 
 from .slowrevpy import slowrevpy
@@ -98,30 +99,54 @@ def __file_processing(
     )
 
 
-def __dir_processing(dir: str, *args) -> list[str]:
+def __dir_processing(
+    audio_path: str,
+    speed_coefficient: float,
+    output_dir: str,
+    file_format: str,
+    temporary_folder_path: str,
+) -> list[str]:
     """
-    Обработка папок.
+    Обработка папки.
 
-    Args:
-        dir (str): Путь к папке.
+    Сохраняет структуру подпапок при пакетном экспорте.
     """
+    source = Path(audio_path).resolve()
+    output = Path(output_dir).resolve()
     bad_items: list[str] = []
-    for item in os.listdir(dir):
 
-        if not os.path.isfile(os.path.join(dir, item)):
-            bad_items.extend(__dir_processing(os.path.join(dir, item), *args))
+    def report_error(error: OSError) -> None:
+        print(error)
+        bad_items.append(str(error.filename or error))
+
+    for current, dirs, files in os.walk(source, onerror=report_error):
+        folder = Path(current)
+        # Не обрабатываем результаты, если вывод находится внутри исходной папки.
+        dirs[:] = [d for d in dirs if (folder / d).resolve() != output]
+        if not files:
             continue
 
-        # При впихивании папки output_filename не работает.
-        print("Processing: " + item)
+        target = output / folder.relative_to(source)
         try:
-            # TODO: Обрабатывать только муз файлы
-            __file_processing(os.path.join(dir, item), *args)
-        except Exception as e:
-            print(f"Error happened while processing file {item}: \n" + str(e))
-            bad_items.append(item)
-        finally:
-            print("Done\n")
+            target.mkdir(parents=True, exist_ok=True)
+        except OSError as error:
+            report_error(error)
+            continue
+
+        for name in files:
+            path = folder / name
+            try:
+                __file_processing(
+                    str(path),
+                    speed_coefficient,
+                    None,
+                    str(target),
+                    file_format,
+                    temporary_folder_path,
+                )
+            except Exception as error:
+                print(f"Error happened while processing file {path}: {error}")
+                bad_items.append(str(path.relative_to(source)))
 
     return bad_items
 
@@ -168,13 +193,14 @@ def main_processing(
     # code_embedder:MainProcessingFucntion end
     if not os.path.isabs(output_dir):
         output_dir = os.path.realpath(output_dir)
+
     os.makedirs(output_dir, exist_ok=True)
+
     with tempfile.TemporaryDirectory() as temp_dir:
         if os.path.isdir(audio_path):
             bad_items = __dir_processing(
                 audio_path,
                 speed_coefficient,
-                None,
                 output_dir,
                 file_format,
                 temp_dir,
