@@ -8,17 +8,15 @@ Create slowed and reverb songs with python.
 Fork of a now [unsupported project](https://github.com/JustCoww/slowedreverb)
 
 **Table of Contents:**
-- [Slowed + Reverb](#slowed--reverb)
-  - [**Dependencies**](#dependencies)
-    - [FFmpeg](#ffmpeg)
-  - [**Installation**](#installation)
-    - [Auto install](#auto-install)
-    - [Manual install](#manual-install)
-  - [**Usage**](#usage)
-  - [**Examples**](#examples)
-    - [Standalone use](#standalone-use)
-      - [Usage example](#usage-example)
-    - [Module use](#module-use)
+- [**Dependencies**](#dependencies)
+  - [FFmpeg](#ffmpeg)
+- [**Installation**](#installation)
+  - [Auto install](#auto-install)
+  - [Manual install](#manual-install)
+- [**Usage**](#usage)
+  - [Standalone use](#standalone-use)
+    - [Usage example](#usage-example)
+  - [Module use](#module-use)
 
 ## **Dependencies**
 
@@ -81,8 +79,6 @@ output/
     └── bonus/
         └── intro_slowedreverb_0.65.mp3
 ```
-
-## **Examples**
 
 ### Standalone use
 
